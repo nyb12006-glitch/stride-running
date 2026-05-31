@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STRIDE — Run Further</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #090909;
+      --white: #FFFFFF;
+      --red: #E8002D;
+      --red-dim: rgba(232,0,45,0.15);
+      --title: 'Barlow Condensed', sans-serif;
+      --body: 'Barlow', sans-serif;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+
+    html, body { height: 100%; overflow: hidden; background: var(--black); color: var(--white); font-family: var(--body); }
+
+    #progress {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: var(--red); z-index: 100; width: 0; transition: width 0.08s linear;
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 22px 44px; display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(9,9,9,0.8) 0%, transparent 100%);
+    }
+    .nav-logo { font-family: var(--title); font-size: 20px; font-weight: 800; letter-spacing: 0.1em; }
+    .nav-logo em { color: var(--red); font-style: normal; }
+    .nav-dots { display: flex; gap: 8px; align-items: center; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3);
+      cursor: pointer; transition: all 0.22s; border: none;
+    }
+    .dot.active { background: var(--red); width: 22px; border-radius: 3px; }
+
+    #track {
+      display: flex; height: 100dvh;
+      overflow-x: scroll; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    #track::-webkit-scrollbar { display: none; }
+
+    .panel { flex: 0 0 100vw; height: 100dvh; scroll-snap-align: start; position: relative; overflow: hidden; }
+
+    /* P1 INTRO */
+    .p-intro { background: var(--black); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .p-intro .ghost {
+      position: absolute; font-family: var(--title); font-weight: 900; text-transform: uppercase;
+      color: rgba(255,255,255,0.025); user-select: none; white-space: nowrap; pointer-events: none;
+      font-size: clamp(100px, 20vw, 260px); letter-spacing: 0.04em;
+    }
+    .p-intro .brand {
+      font-family: var(--title); font-weight: 900; text-transform: uppercase; line-height: 0.88;
+      font-size: clamp(64px, 12vw, 140px); position: relative; z-index: 1;
+    }
+    .p-intro .brand em { color: var(--red); font-style: normal; display: block; font-size: 0.6em; letter-spacing: 0.05em; }
+    .red-bar { width: 72px; height: 5px; background: var(--red); margin: 28px auto 0; position: relative; z-index: 1; }
+    .tagline {
+      font-family: var(--title); font-size: clamp(13px, 2vw, 18px); font-weight: 400;
+      letter-spacing: 0.5em; text-transform: uppercase; color: rgba(255,255,255,0.45);
+      margin-top: 20px; position: relative; z-index: 1;
+    }
+    .scroll-hint {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(255,255,255,0.28); display: flex; align-items: center; gap: 14px; white-space: nowrap;
+    }
+    .scroll-hint::after { content:''; width: 36px; height: 1px; background: var(--red); }
+
+    /* P2 PHILOSOPHY */
+    .p-phil { background: #111; display: grid; grid-template-columns: 1fr 1fr; }
+    .phil-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(48px,8vw,110px); }
+    .overline { font-family: var(--title); font-size: 12px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--red); margin-bottom: 18px; }
+    .phil-text h2 {
+      font-family: var(--title); font-size: clamp(40px,6vw,80px); font-weight: 800;
+      text-transform: uppercase; line-height: 0.92; margin-bottom: 28px;
+    }
+    .phil-text p { font-size: 15px; font-weight: 300; line-height: 1.85; color: rgba(255,255,255,0.65); max-width: 380px; }
+    .phil-img { position: relative; overflow: hidden; }
+    .phil-img .bg { width: 100%; height: 100%; background: linear-gradient(135deg, #1a1a3e 0%, #0f1f50 50%, #0a1530 100%); }
+    .phil-img .slash { position: absolute; inset: 0; background: linear-gradient(135deg, transparent 50%, var(--red-dim) 100%); }
+    .phil-img .number {
+      position: absolute; bottom: 40px; right: 40px;
+      font-family: var(--title); font-size: 120px; font-weight: 900;
+      color: rgba(255,255,255,0.06); line-height: 1;
+    }
+
+    /* P3 COLLECTION */
+    .p-col {
+      background: var(--white); color: var(--black);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: clamp(48px,6vw,90px);
+    }
+    .sec-head { margin-bottom: 44px; }
+    .sec-head .overline { color: var(--red); }
+    .sec-head h2 { font-family: var(--title); font-size: clamp(44px,7vw,88px); font-weight: 900; text-transform: uppercase; line-height: 0.88; }
+    .shoes { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .shoe { background: #F4F4F4; border-radius: 12px; overflow: hidden; }
+    .shoe-img { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .shoe-img .oval { width: 100px; height: 50px; border-radius: 50%; position: absolute; }
+    .shoe-data { padding: 16px 18px; }
+    .shoe-name { font-family: var(--title); font-size: 18px; font-weight: 800; text-transform: uppercase; }
+    .shoe-type { font-size: 11px; color: #888; margin: 3px 0 10px; }
+    .shoe-price { font-family: var(--title); font-size: 22px; font-weight: 800; color: var(--red); }
+
+    /* P4 TECH */
+    .p-tech { background: var(--red); display: flex; flex-direction: column; justify-content: center; padding: clamp(48px,6vw,100px); }
+    .p-tech h2 { font-family: var(--title); font-size: clamp(52px,9vw,130px); font-weight: 900; text-transform: uppercase; line-height: 0.85; margin-bottom: 60px; }
+    .tech-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 48px; }
+    .tech-item .num { font-family: var(--title); font-size: 80px; font-weight: 900; opacity: 0.18; line-height: 1; margin-bottom: -18px; }
+    .tech-item h3 { font-family: var(--title); font-size: 22px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
+    .tech-item p { font-size: 14px; font-weight: 300; line-height: 1.75; opacity: 0.82; }
+
+    /* P5 ATHLETES */
+    .p-ath { background: #0D0D0D; display: flex; flex-direction: column; justify-content: center; padding: clamp(48px,6vw,100px); }
+    .ath-head { margin-bottom: 48px; }
+    .ath-head h2 { font-family: var(--title); font-size: clamp(38px,6vw,80px); font-weight: 900; text-transform: uppercase; line-height: 0.9; }
+    .ath-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .ath-card { display: flex; gap: 16px; align-items: center; }
+    .ath-photo { width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0; overflow: hidden; }
+    .ath-name { font-family: var(--title); font-size: 17px; font-weight: 700; text-transform: uppercase; }
+    .ath-disc { font-size: 11px; color: rgba(255,255,255,0.45); margin: 2px 0 6px; }
+    .ath-rec { font-family: var(--title); font-size: 24px; font-weight: 800; color: var(--red); line-height: 1; }
+    .ath-rec-lbl { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+    /* P6 STORES */
+    .p-stores { background: #F6F6F6; color: var(--black); display: grid; grid-template-columns: 1fr 1fr; }
+    .map-area { position: relative; overflow: hidden; background: #EAEAEA; display: flex; align-items: center; justify-content: center; }
+    .map-lines {
+      position: absolute; inset: 0; opacity: 0.25;
+      background-image: linear-gradient(rgba(0,0,0,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.15) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .map-roads {
+      position: absolute; inset: 0; opacity: 0.2;
+      background-image: linear-gradient(rgba(0,0,0,0.4) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,0.4) 2px, transparent 2px);
+      background-size: 144px 144px;
+    }
+    .pin {
+      position: absolute; width: 14px; height: 14px;
+      background: var(--red); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      box-shadow: 0 2px 10px rgba(232,0,45,0.5);
+    }
+    .pin::after { content:''; position: absolute; inset: 3px; background: #fff; border-radius: 50%; }
+    .stores-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(40px,5vw,80px); }
+    .stores-text h2 { font-family: var(--title); font-size: clamp(36px,5vw,68px); font-weight: 900; text-transform: uppercase; line-height: 0.9; margin-bottom: 40px; }
+    .city-list { display: flex; flex-direction: column; }
+    .city { display: flex; align-items: center; gap: 18px; padding: 18px 0; border-bottom: 1px solid #DDD; }
+    .city:last-child { border-bottom: none; }
+    .city-n { font-family: var(--title); font-size: 38px; font-weight: 900; color: rgba(0,0,0,0.07); width: 44px; flex-shrink: 0; }
+    .city-name { font-family: var(--title); font-size: 20px; font-weight: 700; text-transform: uppercase; }
+    .city-addr { font-size: 12px; color: #888; margin-top: 2px; }
+
+    /* P7 CTA */
+    .p-cta { background: var(--black); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+    .p-cta .ghost { position: absolute; font-family: var(--title); font-weight: 900; text-transform: uppercase; color: rgba(255,255,255,0.025); user-select: none; white-space: nowrap; pointer-events: none; font-size: clamp(80px,16vw,200px); }
+    .p-cta .ghost:first-child { top: 8%; }
+    .p-cta .ghost:last-of-type { bottom: 8%; }
+    .cta-inner { position: relative; z-index: 1; }
+    .cta-inner h2 { font-family: var(--title); font-size: clamp(54px,10vw,120px); font-weight: 900; text-transform: uppercase; line-height: 0.88; margin-bottom: 36px; }
+    .cta-btn {
+      display: inline-block; padding: 18px 52px;
+      background: var(--red); color: var(--white); border: none; cursor: pointer;
+      font-family: var(--title); font-size: 16px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      transition: background 0.18s, transform 0.18s;
+    }
+    .cta-btn:hover { background: #ff0033; transform: translateY(-3px); }
+    .p-cta footer { position: absolute; bottom: 28px; font-family: var(--title); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.18); }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      html, body { height: auto; overflow: auto; }
+      #track { flex-direction: column; overflow-x: visible; overflow-y: visible; height: auto; scroll-snap-type: none; }
+      .panel { flex: none; height: auto; min-height: 100dvh; width: 100vw; }
+      .p-phil  { grid-template-columns: 1fr; }
+      .phil-img { height: 260px; }
+      .shoes   { grid-template-columns: 1fr; }
+      .tech-grid { grid-template-columns: 1fr; gap: 28px; }
+      .ath-grid  { grid-template-columns: 1fr; }
+      .p-stores  { grid-template-columns: 1fr; }
+      .map-area  { height: 260px; }
+      nav { padding: 16px 20px; }
+      .nav-dots { display: none; }
+      #progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progress"></div>
+
+  <nav>
+    <div class="nav-logo">STRIDE<em>—</em></div>
+    <div class="nav-dots" id="dots">
+      <button class="dot active" onclick="goTo(0)"></button>
+      <button class="dot" onclick="goTo(1)"></button>
+      <button class="dot" onclick="goTo(2)"></button>
+      <button class="dot" onclick="goTo(3)"></button>
+      <button class="dot" onclick="goTo(4)"></button>
+      <button class="dot" onclick="goTo(5)"></button>
+      <button class="dot" onclick="goTo(6)"></button>
+    </div>
+  </nav>
+
+  <div id="track">
+
+    <section class="panel p-intro">
+      <div class="ghost">RUN</div>
+      <div class="brand">STRIDE<em>—</em></div>
+      <div class="red-bar"></div>
+      <div class="tagline">Run Further</div>
+      <div class="scroll-hint">Desliza para explorar</div>
+    </section>
+
+    <section class="panel p-phil">
+      <div class="phil-text">
+        <div class="overline">Nuestra filosofía</div>
+        <h2>Cada<br>kilómetro<br>importa</h2>
+        <p>En STRIDE creemos que correr no es un deporte, es una forma de ver el mundo. Cada zapatilla que diseñamos nace de una obsesión: que nada se interponga entre tú y el asfalto.</p>
+      </div>
+      <div class="phil-img">
+        <div class="bg"></div>
+        <div class="slash"></div>
+        <div class="number">02</div>
+      </div>
+    </section>
+
+    <section class="panel p-col">
+      <div class="sec-head">
+        <div class="overline">Temporada 2025</div>
+        <h2>COLECCIÓN<br>PRINCIPAL</h2>
+      </div>
+      <div class="shoes">
+        <div class="shoe">
+          <div class="shoe-img" style="background:#1A1A2E">
+            <div class="oval" style="background:rgba(232,0,45,0.35)"></div>
+          </div>
+          <div class="shoe-data">
+            <div class="shoe-name">APEX PRO</div>
+            <div class="shoe-type">Road Running · Alta amortiguación</div>
+            <div class="shoe-price">€189</div>
+          </div>
+        </div>
+        <div class="shoe">
+          <div class="shoe-img" style="background:#EBEBEB">
+            <div class="oval" style="background:rgba(0,0,0,0.08)"></div>
+          </div>
+          <div class="shoe-data">
+            <div class="shoe-name">TRAIL X</div>
+            <div class="shoe-type">Trail · Grip extremo</div>
+            <div class="shoe-price">€149</div>
+          </div>
+        </div>
+        <div class="shoe">
+          <div class="shoe-img" style="background:#0D0D0D">
+            <div class="oval" style="background:rgba(232,0,45,0.45)"></div>
+          </div>
+          <div class="shoe-data">
+            <div class="shoe-name">VELOCITY</div>
+            <div class="shoe-type">Competición · Placa de carbono</div>
+            <div class="shoe-price">€249</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel p-tech">
+      <h2>TECNOLOGÍA<br>EN CADA PASO</h2>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="num">01</div>
+          <h3>FlowFoam Pro</h3>
+          <p>Espuma de alta energía que devuelve el 78% de la energía en cada zancada. Más ligera y más duradera que cualquier foam del mercado.</p>
+        </div>
+        <div class="tech-item">
+          <div class="num">02</div>
+          <h3>Carbon Shield</h3>
+          <p>Placa de fibra de carbono integrada para máxima propulsión. Diseñada junto a atletas de élite en nuestro laboratorio de biomecánica.</p>
+        </div>
+        <div class="tech-item">
+          <div class="num">03</div>
+          <h3>AirMesh 3D</h3>
+          <p>Upper sin costuras con estructura tridimensional que se adapta al pie. Zero hot spots. Transpiración máxima en condiciones extremas.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel p-ath">
+      <div class="ath-head">
+        <div class="overline">Team STRIDE</div>
+        <h2>ATLETAS QUE<br>ROMPEN LÍMITES</h2>
+      </div>
+      <div class="ath-grid">
+        <div class="ath-card">
+          <div class="ath-photo" style="background:linear-gradient(135deg,#1a1a3e,#16213e)"></div>
+          <div>
+            <div class="ath-name">Lucas Martín</div>
+            <div class="ath-disc">Maratón élite</div>
+            <div class="ath-rec">2:04:38</div>
+            <div class="ath-rec-lbl">Récord personal · Berlín 2024</div>
+          </div>
+        </div>
+        <div class="ath-card">
+          <div class="ath-photo" style="background:linear-gradient(135deg,#0f3460,#16213e)"></div>
+          <div>
+            <div class="ath-name">Sara Vega</div>
+            <div class="ath-disc">Trail ultra</div>
+            <div class="ath-rec">7:22:11</div>
+            <div class="ath-rec-lbl">UTMB 2024 · Top 5 femenino</div>
+          </div>
+        </div>
+        <div class="ath-card">
+          <div class="ath-photo" style="background:linear-gradient(135deg,#533483,#0f3460)"></div>
+          <div>
+            <div class="ath-name">Marc Torrents</div>
+            <div class="ath-disc">10K / Media maratón</div>
+            <div class="ath-rec">28:47</div>
+            <div class="ath-rec-lbl">10K personal · Valencia 2025</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel p-stores">
+      <div class="map-area">
+        <div class="map-lines"></div>
+        <div class="map-roads"></div>
+        <div class="pin" style="top:38%;left:42%"></div>
+        <div class="pin" style="top:54%;left:62%"></div>
+        <div class="pin" style="top:44%;left:24%"></div>
+      </div>
+      <div class="stores-text">
+        <div class="overline">Encuéntranos</div>
+        <h2>NUESTRAS<br>TIENDAS</h2>
+        <div class="city-list">
+          <div class="city">
+            <div class="city-n">01</div>
+            <div><div class="city-name">Madrid</div><div class="city-addr">Calle Serrano 41, Salamanca</div></div>
+          </div>
+          <div class="city">
+            <div class="city-n">02</div>
+            <div><div class="city-name">Barcelona</div><div class="city-addr">Passeig de Gràcia 78, Eixample</div></div>
+          </div>
+          <div class="city">
+            <div class="city-n">03</div>
+            <div><div class="city-name">Valencia</div><div class="city-addr">Carrer de Colón 12, Ciutat Vella</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel p-cta">
+      <div class="ghost">STRIDE</div>
+      <div class="cta-inner">
+        <div class="overline" style="color:var(--red);margin-bottom:20px">Únete al movimiento</div>
+        <h2>CORRE<br>MÁS<br>LEJOS</h2>
+        <button class="cta-btn">Comienza ahora</button>
+      </div>
+      <div class="ghost">RUN</div>
+      <footer>STRIDE © 2025 — Run Further</footer>
+    </section>
+
+  </div>
+
+  <script>
+    const track    = document.getElementById('track');
+    const bar      = document.getElementById('progress');
+    const dots     = document.querySelectorAll('.dot');
+    const panels   = document.querySelectorAll('.panel');
+    const isMobile = () => window.innerWidth <= 768;
+
+    track.addEventListener('wheel', e => {
+      if (isMobile()) return;
+      e.preventDefault();
+      track.scrollLeft += e.deltaY * 1.4;
+    }, { passive: false });
+
+    track.addEventListener('scroll', () => {
+      if (isMobile()) return;
+      const max = track.scrollWidth - track.clientWidth;
+      bar.style.width = (track.scrollLeft / max * 100) + '%';
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    });
+
+    function goTo(i) {
+      if (isMobile()) return;
+      track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (isMobile()) return;
+      const cur = Math.round(track.scrollLeft / track.clientWidth);
+      if (e.key === 'ArrowRight' && cur < panels.length - 1) goTo(cur + 1);
+      if (e.key === 'ArrowLeft'  && cur > 0)                 goTo(cur - 1);
+    });
+  </script>
+</body>
+</html>
